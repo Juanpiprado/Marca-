@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Helados Proteicos</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F4EF;
+  --surface: #FFFFFF;
+  --surface2: #F0EDE7;
+  --border: #E2DDD6;
+  --border2: #CCC8C0;
+  --text: #1A1814;
+  --text2: #6B6560;
+  --text3: #A09B94;
+  --accent: #1A1814;
+  --teal: #0F6E56;
+  --teal-light: #E1F5EE;
+  --teal-mid: #1D9E75;
+  --amber: #854F0B;
+  --amber-light: #FAEEDA;
+  --amber-mid: #EF9F27;
+  --red: #A32D2D;
+  --red-light: #FCEBEB;
+  --red-mid: #E24B4A;
+  --blue: #185FA5;
+  --blue-light: #E6F1FB;
+  --blue-mid: #378ADD;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* LAYOUT */
+.shell { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 2rem 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.main { flex: 1; padding: 2.5rem 2rem; max-width: 900px; }
+
+/* SIDEBAR */
+.brand {
+  padding: 0 1.5rem 2rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.5rem;
+}
+.brand-name {
+  font-family: 'Instrument Serif', serif;
+  font-size: 1.2rem;
+  color: var(--text);
+  display: block;
+  line-height: 1.2;
+}
+.brand-sub {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-top: 4px;
+  display: block;
+}
+.nav-label {
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--text3);
+  padding: 0 1.5rem;
+  margin-bottom: 6px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 1.5rem;
+  font-size: 13px;
+  color: var(--text2);
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: all .15s;
+}
+.nav-item:hover { color: var(--text); background: var(--surface2); }
+.nav-item.active { color: var(--text); border-left-color: var(--text); background: var(--surface2); font-weight: 500; }
+.nav-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border2); flex-shrink: 0; }
+.nav-item.active .nav-dot { background: var(--teal-mid); }
+.nav-section { margin-top: 1.5rem; margin-bottom: .5rem; }
+.sidebar-footer {
+  margin-top: auto;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+.phase-badge {
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  background: var(--teal-light);
+  color: var(--teal);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  display: inline-block;
+}
+
+/* PAGES */
+.page { display: none; }
+.page.active { display: block; }
+
+/* HEADERS */
+.page-header { margin-bottom: 2rem; }
+.page-title {
+  font-family: 'Instrument Serif', serif;
+  font-size: 2rem;
+  color: var(--text);
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+.page-sub { font-size: 13px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+/* CARDS */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.card-title {
+  font-size: 12px;
+  font-family: 'DM Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text3);
+  margin-bottom: 1rem;
+}
+
+/* METRICS */
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+.metric {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+.metric-label { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+.metric-val { font-size: 1.5rem; font-weight: 500; color: var(--text); line-height: 1; }
+.metric-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+/* PHASES */
+.phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+.phase-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  cursor: pointer;
+  transition: all .2s;
+  position: relative;
+  overflow: hidden;
+}
+.phase-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+.phase-card.current { border-color: var(--teal-mid); }
+.phase-card.current::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--teal-mid);
+}
+.phase-card.locked { opacity: .55; }
+.phase-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text3);
+  margin-bottom: 8px;
+}
+.phase-name {
+  font-family: 'Instrument Serif', serif;
+  font-size: 1.1rem;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.phase-machine {
+  font-size: 12px;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+.phase-goal { font-size: 12px; color: var(--text2); line-height: 1.4; }
+.phase-status {
+  display: inline-block;
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  margin-top: 10px;
+}
+.status-active { background: var(--teal-light); color: var(--teal); }
+.status-pending { background: var(--surface2); color: var(--text3); }
+
+/* TASKS */
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.task-item:last-child { border-bottom: none; }
+.task-check {
+  width: 18px; height: 18px;
+  border-radius: 4px;
+  border: 1.5px solid var(--border2);
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.task-check:hover { border-color: var(--teal-mid); }
+.task-check.done { background: var(--teal-mid); border-color: var(--teal-mid); }
+.task-check.done::after {
+  content: '';
+  width: 4px; height: 8px;
+  border: 2px solid white;
+  border-top: none; border-left: none;
+  transform: rotate(45deg) translateY(-1px);
+  display: block;
+}
+.task-body { flex: 1; }
+.task-title { font-size: 13px; color: var(--text); line-height: 1.4; }
+.task-title.done { text-decoration: line-through; color: var(--text3); }
+.task-meta { font-size: 11px; color: var(--text3); margin-top: 3px; }
+.tag {
+  display: inline-block;
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.tag-urgent { background: var(--red-light); color: var(--red); }
+.tag-medium { background: var(--amber-light); color: var(--amber); }
+.tag-low { background: var(--surface2); color: var(--text3); }
+.tag-ok { background: var(--teal-light); color: var(--teal); }
+.tag-info { background: var(--blue-light); color: var(--blue); }
+
+/* PROGRESS */
+.progress-wrap { background: var(--surface2); border-radius: 99px; height: 5px; overflow: hidden; margin-top: 6px; }
+.progress-fill { height: 5px; border-radius: 99px; background: var(--teal-mid); transition: width .4s; }
+.progress-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.progress-label { font-size: 12px; color: var(--text2); }
+.progress-val { font-size: 12px; font-family: 'DM Mono', monospace; color: var(--text3); }
+
+/* RECIPE STEPS */
+.step-item {
+  display: flex;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: flex-start;
+}
+.step-item:last-child { border-bottom: none; }
+.step-num {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--surface2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  color: var(--text3);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.step-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+.step-desc { font-size: 12px; color: var(--text2); line-height: 1.55; }
+
+/* ALERTS */
+.alert {
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 8px;
+  border-left: 3px solid;
+}
+.alert-ok { background: var(--teal-light); color: #085041; border-color: var(--teal-mid); }
+.alert-warn { background: var(--amber-light); color: #633806; border-color: var(--amber-mid); }
+.alert-danger { background: var(--red-light); color: #791F1F; border-color: var(--red-mid); }
+.alert-info { background: var(--blue-light); color: #0C447C; border-color: var(--blue-mid); }
+
+/* BUDGET */
+.budget-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.budget-row:last-child { border-bottom: none; }
+.budget-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.budget-name { flex: 1; font-size: 13px; color: var(--text); }
+.budget-amt { font-size: 13px; font-family: 'DM Mono', monospace; font-weight: 500; color: var(--text); }
+.budget-pct { font-size: 11px; color: var(--text3); min-width: 36px; text-align: right; font-family: 'DM Mono', monospace; }
+.budget-total {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 10px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* INGREDIENT TABLE */
+.ing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ing-card {
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.ing-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.ing-amount { font-size: 12px; font-family: 'DM Mono', monospace; color: var(--teal); margin: 2px 0; }
+.ing-role { font-size: 11px; color: var(--text3); }
+
+/* SCORE BARS */
+.score-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.score-row:last-child { border-bottom: none; }
+.score-label { font-size: 12px; color: var(--text); flex: 1; }
+.score-bar-wrap { width: 100px; background: var(--surface2); border-radius: 99px; height: 5px; overflow: hidden; }
+.score-bar-fill { height: 5px; border-radius: 99px; }
+.score-val { font-size: 12px; font-family: 'DM Mono', monospace; min-width: 34px; text-align: right; }
+
+/* GRID LAYOUTS */
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+
+/* DIVIDER */
+.divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+/* SECTION LABEL */
+.section-label {
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+
+/* CHECKLIST PHASE HEADER */
+.checklist-phase {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.phase-pill {
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  padding: 3px 10px;
+  border-radius: 99px;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+}
+.phase-pill.p1 { border-color: var(--teal-mid); color: var(--teal); background: var(--teal-light); }
+.phase-pill.p2 { border-color: var(--amber-mid); color: var(--amber); background: var(--amber-light); }
+.phase-pill.p3 { border-color: var(--blue-mid); color: var(--blue); background: var(--blue-light); }
+.checklist-phase-title { font-size: 14px; font-weight: 500; color: var(--text); }
+
+/* MOBILE NAV */
+.mobile-nav {
+  display: none;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: .75rem 1rem;
+  gap: 6px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.mobile-nav-item {
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  color: var(--text2);
+  background: transparent;
+}
+.mobile-nav-item.active { background: var(--text); color: white; border-color: var(--text); }
+
+@media (max-width: 700px) {
+  .sidebar { display: none; }
+  .mobile-nav { display: flex; }
+  .main { padding: 1.5rem 1rem; }
+  .phases { grid-template-columns: 1fr; }
+  .grid2, .grid3 { grid-template-columns: 1fr; }
+  .ing-grid { grid-template-columns: 1fr; }
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="brand">
+    <span class="brand-name">Helados<br>Proteicos</span>
+    <span class="brand-sub">v8B · Lima, Perú</span>
+  </div>
+
+  <div class="nav-label">Navegación</div>
+  <div class="nav-item active" onclick="showPage('overview')"><div class="nav-dot"></div>Resumen</div>
+  <div class="nav-item" onclick="showPage('fases')"><div class="nav-dot"></div>Las 3 fases</div>
+  <div class="nav-item" onclick="showPage('tareas')"><div class="nav-dot"></div>Tareas</div>
+
+  <div class="nav-label nav-section">Producción</div>
+  <div class="nav-item" onclick="showPage('receta')"><div class="nav-dot"></div>Receta v8B</div>
+  <div class="nav-item" onclick="showPage('proceso')"><div class="nav-dot"></div>Proceso adaptado</div>
+
+  <div class="nav-label nav-section">Negocio</div>
+  <div class="nav-item" onclick="showPage('presupuesto')"><div class="nav-dot"></div>Presupuesto</div>
+  <div class="nav-item" onclick="showPage('alertas')"><div class="nav-dot"></div>Alertas</div>
+
+  <div class="sidebar-footer">
+    <div class="section-label" style="margin-bottom:6px">Fase actual</div>
+    <span class="phase-badge">Fase 1 — Whynter</span>
+  </div>
+</aside>
+
+<!-- MOBILE NAV -->
+<nav class="mobile-nav">
+  <button class="mobile-nav-item active" onclick="showPage('overview')">Resumen</button>
+  <button class="mobile-nav-item" onclick="showPage('fases')">Fases</button>
+  <button class="mobile-nav-item" onclick="showPage('tareas')">Tareas</button>
+  <button class="mobile-nav-item" onclick="showPage('receta')">Receta</button>
+  <button class="mobile-nav-item" onclick="showPage('proceso')">Proceso</button>
+  <button class="mobile-nav-item" onclick="showPage('presupuesto')">Presupuesto</button>
+  <button class="mobile-nav-item" onclick="showPage('alertas')">Alertas</button>
+</nav>
+
+<main class="main">
+
+<!-- OVERVIEW -->
+<div id="page-overview" class="page active">
+  <div class="page-header">
+    <div class="page-title">Bienvenido de vuelta</div>
+    <div class="page-sub">Dashboard · Emprendimiento helados proteicos</div>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric">
+      <div class="metric-label">Presupuesto</div>
+      <div class="metric-val">$4,000</div>
+      <div class="metric-sub">USD total disponible</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Fase actual</div>
+      <div class="metric-val" style="font-size:1.1rem;padding-top:4px">Validación</div>
+      <div class="metric-sub">Whynter · costo $0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Meta de volumen</div>
+      <div class="metric-val">10–15</div>
+      <div class="metric-sub">pints por sesión</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Receta</div>
+      <div class="metric-val" style="font-size:1.1rem;padding-top:4px">v8B</div>
+      <div class="metric-sub">ganadora · 7 iteraciones</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Estado del plan</div>
+    <div class="alert alert-ok" style="margin-bottom:10px"><strong>Punto de partida inteligente.</strong> Tienes la Whynter disponible sin costo adicional. El plan es validar la receta con ella antes de invertir en la licuadora.</div>
+    <div class="score-row">
+      <span class="score-label">Receta validada con Ninja Creami</span>
+      <div class="score-bar-wrap"><div class="score-bar-fill" style="width:100%;background:var(--teal-mid)"></div></div>
+      <span class="score-val" style="color:var(--teal)">100%</span>
+    </div>
+    <div class="score-row">
+      <span class="score-label">Validación con Whynter</span>
+      <div class="score-bar-wrap"><div class="score-bar-fill" style="width:0%;background:var(--amber-mid)"></div></div>
+      <span class="score-val" style="color:var(--text3)">0%</span>
+    </div>
+    <div class="score-row">
+      <span class="score-label">Validación de volumen (licuadora)</span>
+      <div class="score-bar-wrap"><div class="score-bar-fill" style="width:0%;background:var(--blue-mid)"></div></div>
+      <span class="score-val" style="color:var(--text3)">0%</span>
+    </div>
+    <div class="score-row">
+      <span class="score-label">Primeras ventas reales</span>
+      <div class="score-bar-wrap"><div class="score-bar-fill" style="width:0%;background:var(--blue-mid)"></div></div>
+      <span class="score-val" style="color:var(--text3)">0%</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Por qué este orden</div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.7">
+      La Whynter chura mientras congela — es un proceso más controlado que la licuadora y más cercano a producción real. Si la receta falla aquí, lo descubres <strong>sin gastar un sol adicional</strong>. Si funciona bien, compras la licuadora con confianza y ya sabes que el producto es vendible.
+    </div>
+  </div>
+</div>
+
+<!-- FASES -->
+<div id="page-fases" class="page">
+  <div class="page-header">
+    <div class="page-title">Las 3 fases</div>
+    <div class="page-sub">Plan de validación y escala</div>
+  </div>
+
+  <div class="phases">
+    <div class="phase-card current">
+      <div class="phase-num">FASE 01</div>
+      <div class="phase-name">Validar receta</div>
+      <div class="phase-machine">Máquina: Whynter</div>
+      <div class="phase-goal">Confirmar que la receta v8B produce un resultado consistente y vendible con proceso más controlado que la Ninja Creami.</div>
+      <div class="phase-status status-active">En curso</div>
+    </div>
+    <div class="phase-card locked">
+      <div class="phase-num">FASE 02</div>
+      <div class="phase-name">Validar volumen</div>
+      <div class="phase-machine">Máquina: Licuadora alto poder</div>
+      <div class="phase-goal">Confirmar que puedes producir 10–15 pints por sesión de forma consistente. Solo si Fase 1 es exitosa.</div>
+      <div class="phase-status status-pending">Bloqueada</div>
+    </div>
+    <div class="phase-card locked">
+      <div class="phase-num">FASE 03</div>
+      <div class="phase-name">Primeras ventas</div>
+      <div class="phase-machine">Canal: Instagram / WhatsApp</div>
+      <div class="phase-goal">10–15 ventas reales a personas fuera del círculo familiar. Validar disposición a pagar antes de escalar más.</div>
+      <div class="phase-status status-pending">Bloqueada</div>
+    </div>
+  </div>
+
+  <!-- FASE 1 DETAIL -->
+  <div class="card">
+    <div class="card-title">Fase 1 — Whynter · Checklist de éxito</div>
+    <div class="alert alert-info" style="margin-bottom:12px">Haz 3–4 tandas antes de dar esta fase por validada. Una sola tanda no es suficiente para confirmar consistencia.</div>
+    <div class="step-item">
+      <div class="step-num">1</div>
+      <div><div class="step-title">Primera tanda con proceso adaptado</div><div class="step-desc">Usar el nuevo orden de mezclado: whey en evaporada tibia primero, xantana hidratada por separado. Evaluar textura inmediata.</div></div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">2</div>
+      <div><div class="step-title">Hardening 4+ horas y evaluación</div><div class="step-desc">No juzgar la textura antes del segundo congelado. Evaluar al día siguiente.</div></div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">3</div>
+      <div><div class="step-title">Prueba de hold a 5 días</div><div class="step-desc">Confirmar que el helado mantiene textura y mínimos cristales a 5 días en freezer. La v8B ya demostró esto con la Ninja.</div></div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">4</div>
+      <div><div class="step-title">Evaluación con 3 personas externas</div><div class="step-desc">No familia directa. Feedback ciego sobre textura, sabor y si pagarían por el producto.</div></div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">5</div>
+      <div><div class="step-title">Decisión: ¿comprar licuadora?</div><div class="step-desc">Si las 3–4 tandas son consistentes y el feedback externo es positivo → invertir en licuadora. Si no → ajustar receta antes.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Fase 2 — Licuadora · Qué validas</div>
+    <div class="alert alert-warn" style="margin-bottom:12px">Solo desbloquear si Fase 1 es exitosa. Inversión estimada: $150–250 USD.</div>
+    <div class="step-item">
+      <div class="step-num">1</div>
+      <div><div class="step-title">Replicar el proceso de pre-congelado + licuado</div><div class="step-desc">Bandeja plana → 2.5–3 horas congelado → pulsos de 3 segundos → hardening final.</div></div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">2</div>
+      <div><div class="step-title">Confirmar consistencia entre tandas</div><div class="step-desc">El resultado de la tanda 1 debe ser igual a la tanda 5. Si hay variación, identificar la variable.</div></div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">3</div>
+      <div><div class="step-title">Calcular tiempo real por sesión de 10–15 pints</div><div class="step-desc">Medir cuánto tiempo toma producir ese volumen solo. Identificar cuellos de botella.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Fase 3 — Primeras ventas · Qué validas</div>
+    <div class="step-item">
+      <div class="step-num">1</div>
+      <div><div class="step-title">Abrir perfil Instagram + TikTok</div><div class="step-desc">Contenido de proceso (cómo se hace) + perfil nutricional. La comunidad fitness de Lima es receptiva a este tipo de producto.</div></div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">2</div>
+      <div><div class="step-title">10–15 ventas piloto</div><div class="step-desc">A conocidos y seguidores. Precio real de venta. Evaluar empaque para delivery y tiempo de entrega.</div></div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">3</div>
+      <div><div class="step-title">Calcular costo real por pint</div><div class="step-desc">Precio objetivo: 2.5–3x el costo de producción. Con los números reales, no estimados.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TAREAS -->
+<div id="page-tareas" class="page">
+  <div class="page-header">
+    <div class="page-title">Tareas</div>
+    <div class="page-sub">Ordenadas por fase y prioridad</div>
+  </div>
+
+  <div class="progress-row" style="margin-bottom:4px">
+    <span class="progress-label" id="task-count">0 de 12 completadas</span>
+    <span class="progress-val" id="task-pct">0%</span>
+  </div>
+  <div class="progress-wrap" style="margin-bottom:1.5rem"><div class="progress-fill" id="task-bar" style="width:0%"></div></div>
+
+  <!-- FASE 1 -->
+  <div class="checklist-phase">
+    <span class="phase-pill p1">Fase 1 — Whynter</span>
+  </div>
+  <div class="card" style="margin-bottom:1.5rem">
+    <div id="tasks-f1"></div>
+  </div>
+
+  <!-- FASE 2 -->
+  <div class="checklist-phase">
+    <span class="phase-pill p2">Fase 2 — Licuadora</span>
+  </div>
+  <div class="card" style="margin-bottom:1.5rem">
+    <div id="tasks-f2"></div>
+  </div>
+
+  <!-- FASE 3 -->
+  <div class="checklist-phase">
+    <span class="phase-pill p3">Fase 3 — Ventas</span>
+  </div>
+  <div class="card">
+    <div id="tasks-f3"></div>
+  </div>
+</div>
+
+<!-- RECETA -->
+<div id="page-receta" class="page">
+  <div class="page-header">
+    <div class="page-title">Receta v8B</div>
+    <div class="page-sub">Ganadora · 7 iteraciones · calibrada para freezer -15°C</div>
+  </div>
+
+  <div class="alert alert-ok" style="margin-bottom:1rem"><strong>Regla de oro:</strong> usa siempre Nitro Whey Vainilla de Universe Nutrition. Cambiar de sabor o marca requiere re-calibración completa — está documentado que Cookies dio textura tipo v4.</div>
+
+  <div class="card">
+    <div class="card-title">Ingredientes — por pint (339 g base)</div>
+    <div class="ing-grid">
+      <div class="ing-card">
+        <div class="ing-name">Leche de almendras</div>
+        <div class="ing-amount">170 g</div>
+        <div class="ing-role">Base líquida principal</div>
+      </div>
+      <div class="ing-card">
+        <div class="ing-name">Leche evaporada light</div>
+        <div class="ing-amount">95 g</div>
+        <div class="ing-role">Cuerpo + sólidos lácteos</div>
+      </div>
+      <div class="ing-card">
+        <div class="ing-name">Whey concentrada</div>
+        <div class="ing-amount">40 g</div>
+        <div class="ing-role">Proteína principal · Nitro Whey Vainilla</div>
+      </div>
+      <div class="ing-card">
+        <div class="ing-name">Eritritol</div>
+        <div class="ing-amount">15 g</div>
+        <div class="ing-role">Dulzor + punto de congelación</div>
+      </div>
+      <div class="ing-card">
+        <div class="ing-name">Inulina</div>
+        <div class="ing-amount">15 g</div>
+        <div class="ing-role">Fibra + cuerpo + mimético de grasa</div>
+      </div>
+      <div class="ing-card">
+        <div class="ing-name">Goma xantana</div>
+        <div class="ing-amount">≈ 1/16 cdta</div>
+        <div class="ing-role">Estabilizante · dosis exacta, no subir</div>
+      </div>
+      <div class="ing-card">
+        <div class="ing-name">Esencia de vainilla</div>
+        <div class="ing-amount">3 g</div>
+        <div class="ing-role">Sabor</div>
+      </div>
+      <div class="ing-card">
+        <div class="ing-name">Sal</div>
+        <div class="ing-amount">pizca</div>
+        <div class="ing-role">Potencia percepción de dulzor</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Perfil nutricional estimado</div>
+      <div class="score-row"><span class="score-label">Proteína</span><span class="score-val" style="color:var(--teal)">~28 g / pint</span></div>
+      <div class="score-row"><span class="score-label">Calorías</span><span class="score-val">~280 kcal</span></div>
+      <div class="score-row"><span class="score-label">Fibra (inulina)</span><span class="score-val" style="color:var(--teal)">15 g / pint</span></div>
+      <div class="score-row"><span class="score-label">Azúcar</span><span class="score-val" style="color:var(--teal)">muy bajo</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Historia de la receta</div>
+      <div class="score-row"><span class="score-label">Versiones probadas</span><span class="score-val">7+</span></div>
+      <div class="score-row"><span class="score-label">Glicerina en v8B</span><span class="score-val" style="color:var(--teal)">0 g</span></div>
+      <div class="score-row"><span class="score-label">Eritritol en v1</span><span class="score-val" style="color:var(--text3)">40 g</span></div>
+      <div class="score-row"><span class="score-label">Xantana en v1</span><span class="score-val" style="color:var(--text3)">1.5 g</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Por qué ganó v8B — la filosofía</div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.7">
+      El avance clave fue abandonar la lógica de <em>"suavizar con glicerina + mucha goma"</em> (que daba mousse) y pasar a <em>"estructura por sólidos: whey + inulina, micro goma, eritritol moderado"</em>. v8B ganó específicamente porque tiene el mejor hold post-freezer y mínimos cristales a 5 días. Eso es lo que importa para delivery.
+    </div>
+  </div>
+</div>
+
+<!-- PROCESO -->
+<div id="page-proceso" class="page">
+  <div class="page-header">
+    <div class="page-title">Proceso adaptado</div>
+    <div class="page-sub">Sin Ninja Creami · orden de mezclado crítico</div>
+  </div>
+
+  <div class="alert alert-danger" style="margin-bottom:1rem"><strong>El orden importa.</strong> Tu proceso actual (todo junto en frío) va a producir textura harinosa con la whey. Sigue este orden exacto.</div>
+
+  <div class="card">
+    <div class="card-title">Pasos — aplica tanto para Whynter como para licuadora</div>
+    <div class="step-item">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Hidratar la xantana <span class="tag tag-urgent">no subas la dosis</span></div>
+        <div class="step-desc">Mezcla la xantana (mantener 1/16 cdta exacta — dosis conquistada con iteraciones, no cambiar) con 10 g de leche de almendras a temperatura ambiente. Revuelve 1 min con tenedor. Deja reposar 5 min hasta que espese. Si no hidratas primero, la goma forma grumos invisibles que no estabilizan.</div>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Disolver la whey en leche evaporada tibia <span class="tag tag-urgent">crítico</span></div>
+        <div class="step-desc">Calienta la leche evaporada a 40°C (tibia, no caliente). Agrega la whey en lluvia mientras revuelves. Sin grumos. Enfría la mezcla en refrigerador a 4–6°C antes de continuar. Esto evita la textura harinosa que da la grasa residual de la whey concentrada al congelarse sin disolver.</div>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Unir todo en frío</div>
+        <div class="step-desc">Mezcla la leche de almendras restante (160 g), la mezcla whey+evaporada ya fría, la xantana hidratada, la inulina (15 g), eritritol (15 g), vainilla y sal. Batidor manual 2 min. Temperatura objetivo: 4–6°C.</div>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">4A</div>
+      <div>
+        <div class="step-title">Si usas Whynter <span class="tag tag-ok">fase 1</span></div>
+        <div class="step-desc">Vierte la mezcla directamente en el bowl de la Whynter (ya pre-enfriado). Programa en modo Ice Cream. La máquina chura mientras congela — no necesitas pre-congelar en bandeja. Tiempo aprox: 30–40 min.</div>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">4B</div>
+      <div>
+        <div class="step-title">Si usas licuadora <span class="tag tag-medium">fase 2</span></div>
+        <div class="step-desc">Vierte en bandeja de metal baja. Congela 2.5–3 horas (tu freezer a -15°C, no las 3–4 horas del estándar a -18°C). Procesa en pulsos de 3 segundos máximo, con espátula entre pulsos. Máximo 30 seg continuos. Si se derrite → regresa al congelador 15 min.</div>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-title">Hardening final <span class="tag tag-medium">4+ horas</span></div>
+        <div class="step-desc">Llena pints dejando 1 cm libre. Sella inmediatamente. Congela mínimo 4 horas antes de evaluar o vender. No juzgues la textura antes del hardening — define el resultado final que recibe el cliente.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-info">Tu freezer a -15°C (no -18°C estándar) es una ventaja para el método con licuadora: el bloque pre-congelado será más fácil de procesar y menos probable que quede como piedra.</div>
+</div>
+
+<!-- PRESUPUESTO -->
+<div id="page-presupuesto" class="page">
+  <div class="page-header">
+    <div class="page-title">Presupuesto</div>
+    <div class="page-sub">$4,000 USD · distribución sugerida</div>
+  </div>
+
+  <div class="alert alert-warn" style="margin-bottom:1rem">Reserva $500 intocables como colchón de emergencia. No los uses hasta tener ventas reales funcionando.</div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Fase 1 — Whynter</div>
+      <div class="budget-row"><div class="budget-dot" style="background:var(--teal-mid)"></div><div class="budget-name">Whynter (ya disponible)</div><div class="budget-amt">$0</div><div class="budget-pct">0%</div></div>
+      <div class="budget-row"><div class="budget-dot" style="background:var(--teal-mid)"></div><div class="budget-name">Pints herméticos x20</div><div class="budget-amt">$60</div><div class="budget-pct">1.5%</div></div>
+      <div class="budget-row"><div class="budget-dot" style="background:var(--teal-mid)"></div><div class="budget-name">Termómetro digital</div><div class="budget-amt">$20</div><div class="budget-pct">0.5%</div></div>
+      <div class="budget-row"><div class="budget-dot" style="background:var(--teal-mid)"></div><div class="budget-name">Balanza de precisión</div><div class="budget-amt">$25</div><div class="budget-pct">0.6%</div></div>
+      <div class="budget-row"><div class="budget-dot" style="background:var(--teal-mid)"></div><div class="budget-name">Insumos 3 tandas prueba</div><div class="budget-amt">$60</div><div class="budget-pct">1.5%</div></div>
+      <div class="budget-total"><span>Total Fase 1</span><span style="color:var(--teal)">$165</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Fase 2 — Licuadora</div>
+      <div class="budget-row"><div class="budget-dot" style="background:var(--amber-mid)"></div><div class="budget-name">Licuadora alto poder</div><div class="budget-amt">$200</div><div class="budget-pct">5%</div></div>
+      <div class="budget-row"><div class="budget-dot" style="background:var(--amber-mid)"></div><div class="budget-name">Bandejas de metal</div><div class="budget-amt">$30</div><div class="budget-pct">0.8%</div></div>
+      <div class="budget-row"><div class="budget-dot" style="background:var(--amber-mid)"></div><div class="budget-name">Insumos stock 1 mes</div><div class="budget-amt">$320</div><div class="budget-pct">8%</div></div>
+      <div class="budget-row"><div class="budget-dot" style="background:var(--amber-mid)"></div><div class="budget-name">Empaque + etiquetas</div><div class="budget-amt">$80</div><div class="budget-pct">2%</div></div>
+      <div class="budget-row"><div class="budget-dot" style="background:var(--amber-mid)"></div><div class="budget-name">Impresora etiquetas</div><div class="budget-amt">$110</div><div class="budget-pct">2.8%</div></div>
+      <div class="budget-total"><span>Total Fase 2</span><span style="color:var(--amber)">$740</span></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Fase 3 — Ventas</div>
+      <div class="budget-row"><div class="budget-dot" style="background:var(--blue-mid)"></div><div class="budget-name">Cajas tecnopor x50</div><div class="budget-amt">$65</div><div class="budget-pct">1.6%</div></div>
+      <div class="budget-row"><div class="budget-dot" style="background:var(--blue-mid)"></div><div class="budget-name">Gel packs frío x10</div><div class="budget-amt">$40</div><div class="budget-pct">1%</div></div>
+      <div class="budget-row"><div class="budget-dot" style="background:var(--blue-mid)"></div><div class="budget-name">Marketing inicial</div><div class="budget-amt">$200</div><div class="budget-pct">5%</div></div>
+      <div class="budget-row"><div class="budget-dot" style="background:var(--blue-mid)"></div><div class="budget-name">Registro DIGESA (ref.)</div><div class="budget-amt">$370</div><div class="budget-pct">9.3%</div></div>
+      <div class="budget-total"><span>Total Fase 3</span><span style="color:var(--blue)">$675</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Reservas</div>
+      <div class="budget-row"><div class="budget-dot" style="background:var(--border2)"></div><div class="budget-name">Contingencia operativa</div><div class="budget-amt">$500</div><div class="budget-pct">12.5%</div></div>
+      <div class="budget-row"><div class="budget-dot" style="background:var(--border2)"></div><div class="budget-name">Colchón intocable</div><div class="budget-amt">$500</div><div class="budget-pct">12.5%</div></div>
+      <div class="budget-row"><div class="budget-dot" style="background:var(--border2)"></div><div class="budget-name">Disponible restante</div><div class="budget-amt">$420</div><div class="budget-pct">10.5%</div></div>
+      <div class="budget-total"><span>Total presupuesto</span><span>$4,000</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ALERTAS -->
+<div id="page-alertas" class="page">
+  <div class="page-header">
+    <div class="page-title">Alertas</div>
+    <div class="page-sub">Riesgos críticos que debes conocer</div>
+  </div>
+
+  <div class="section-label">Riesgos de producción</div>
+  <div class="alert alert-danger"><strong>El orden de mezclado es el cambio más importante.</strong> Tu proceso actual (todo junto en frío) va a producir textura harinosa con la whey concentrada sin la Ninja. La whey debe disolverse en leche evaporada tibia primero, siempre.</div>
+  <div class="alert alert-warn"><strong>La xantana no se puede subir.</strong> 1/16 cdta es la dosis conquistada en 7 iteraciones. Más xantana = mousse (ya probado en v1 con 1.5g). Si sientes que falta estabilidad, el problema es otro — no la goma.</div>
+  <div class="alert alert-warn"><strong>Cambiar de whey rompe la receta.</strong> Cambiar de Nitro Whey Vainilla a Cookies ya produjo textura tipo v4 + cristales. Cualquier cambio de marca o sabor requiere re-calibración completa.</div>
+  <div class="alert alert-warn"><strong>La Whynter hace 2 pints por tanda.</strong> No es una herramienta de volumen — es de validación. Para 15–20 pints diarios necesitas la licuadora. No confundas los roles.</div>
+
+  <hr class="divider">
+
+  <div class="section-label">Riesgos del negocio</div>
+  <div class="alert alert-warn"><strong>Delivery en Lima requiere empaque térmico.</strong> Los pints deben mantenerse bajo -12°C durante el delivery. Sin tecnopor + gel packs el helado llega derretido. Costo estimado por despacho: S/ 3–5 adicionales.</div>
+  <div class="alert alert-info"><strong>1 sabor es una ventaja ahora, no una limitación.</strong> Perfecciona textura, proceso y marca con un solo SKU antes de agregar variantes. Menos variables = más fácil identificar problemas.</div>
+  <div class="alert alert-ok"><strong>D2C por Instagram es el canal correcto para comenzar.</strong> Cero comisión, contacto directo con el cliente, feedback rápido. La comunidad fitness de Lima es receptiva a helados proteicos con historia de ingredientes.</div>
+  <div class="alert alert-ok"><strong>Tu receta ya fue optimizada para ser replicable.</strong> La filosofía ganadora (sólidos > goma) hace que las variables críticas sean peso de ingredientes — fáciles de controlar. Eso es una ventaja real para escalar.</div>
+</div>
+
+</main>
+</div>
+
+<script>
+const tasks = {
+  f1: [
+    { title: "Adaptar proceso de mezclado para Whynter", meta: "Whey en evaporada tibia + xantana hidratada por separado", priority: "urgent", done: false },
+    { title: "Primera tanda de prueba con Whynter", meta: "Registrar textura inmediata y post-hardening (24h)", priority: "urgent", done: false },
+    { title: "Prueba de hold a 5 días", meta: "Confirmar mínimos cristales y textura estable", priority: "urgent", done: false },
+    { title: "Evaluación con 3 personas externas (no familia)", meta: "Feedback ciego sobre textura, sabor y disposición a pagar", priority: "medium", done: false },
+    { title: "Decisión documentada: ¿continuar a Fase 2?", meta: "Basada en 3–4 tandas consistentes + feedback positivo", priority: "medium", done: false },
+  ],
+  f2: [
+    { title: "Conseguir licuadora de alto poder", meta: "Oster Pro / Ninja — MercadoLibre Perú — $150–250 USD", priority: "medium", done: false },
+    { title: "Conseguir bandejas de metal para pre-congelado", meta: "Tipo asadera baja — Tottus o MercadoLibre", priority: "medium", done: false },
+    { title: "Primera tanda con licuadora (5 pints)", meta: "Validar que el proceso pre-congelado + licuado funciona", priority: "medium", done: false },
+    { title: "Calcular tiempo real por sesión de 10–15 pints", meta: "Identificar cuellos de botella siendo solo una persona", priority: "low", done: false },
+  ],
+  f3: [
+    { title: "Abrir perfil Instagram + TikTok con identidad de marca", meta: "Contenido de proceso + perfil nutricional", priority: "low", done: false },
+    { title: "Conseguir cajas tecnopor + gel packs para delivery", meta: "MercadoLibre — 50 cajas mínimo para comenzar", priority: "low", done: false },
+    { title: "Primera venta piloto (10–15 pints)", meta: "Precio real. Validar disposición a pagar antes de escalar", priority: "low", done: false },
+  ]
+};
+
+function renderTasks() {
+  ['f1','f2','f3'].forEach(phase => {
+    const el = document.getElementById('tasks-' + phase);
+    el.innerHTML = '';
+    tasks[phase].forEach((t, i) => {
+      const tagClass = t.priority === 'urgent' ? 'tag-urgent' : t.priority === 'medium' ? 'tag-medium' : 'tag-low';
+      const tagLabel = t.priority === 'urgent' ? 'urgente' : t.priority === 'medium' ? 'esta semana' : 'próximo';
+      el.innerHTML += `<div class="task-item">
+        <div class="task-check${t.done?' done':''}" onclick="toggleTask('${phase}',${i})"></div>
+        <div class="task-body">
+          <div class="task-title${t.done?' done':''}">${t.title}<span class="tag ${tagClass}">${tagLabel}</span></div>
+          <div class="task-meta">${t.meta}</div>
+        </div>
+      </div>`;
+    });
+  });
+  updateProgress();
+}
+
+function toggleTask(phase, i) {
+  tasks[phase][i].done = !tasks[phase][i].done;
+  renderTasks();
+}
+
+function updateProgress() {
+  const all = [...tasks.f1, ...tasks.f2, ...tasks.f3];
+  const done = all.filter(t => t.done).length;
+  const pct = Math.round((done / all.length) * 100);
+  document.getElementById('task-count').textContent = `${done} de ${all.length} completadas`;
+  document.getElementById('task-pct').textContent = pct + '%';
+  document.getElementById('task-bar').style.width = pct + '%';
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.mobile-nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + id + "'")) n.classList.add('active');
+  });
+  document.querySelectorAll('.mobile-nav-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + id + "'")) n.classList.add('active');
+  });
+}
+
+renderTasks();
+</script>
+</body>
+</html>
